@@ -358,6 +358,25 @@
       color: var(--accent);
     }
 
+    .card-value-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .reps-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
     .delete-pill {
       padding: 9px 14px;
       border-radius: 999px;
@@ -725,10 +744,67 @@
 
     .weights-scroll {
       overflow-y: auto;
-      max-height: 260px;
+      max-height: 175px;
       padding: 4px 2px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    .weights-scroll.tall {
+      max-height: 260px;
+    }
+
+    .reps-section {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .reps-label {
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+      padding: 0 2px;
+    }
+
+    .reps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .rep-option {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 2px;
+      font-size: 0.88rem;
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .rep-option:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    .rep-option:active {
+      transform: scale(0.93);
+    }
+
+    .rep-option.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 750;
+      box-shadow: 0 4px 14px rgba(52, 211, 153, 0.25);
     }
 
     .weights-grid {
@@ -858,6 +934,11 @@
         <div class="weights-grid" id="weightsGrid"></div>
       </div>
 
+      <div class="reps-section" id="repsSection">
+        <div class="reps-label">Tekrar</div>
+        <div class="reps-grid" id="repsGrid"></div>
+      </div>
+
       <button type="button" class="save-btn" id="saveBtn">Kaydet</button>
     </div>
   </div>
@@ -866,6 +947,7 @@
     (function () {
       const WEIGHTS_KEY = "sade_agirlik_v3";
       const EXERCISES_KEY = "sade_exercises_v3";
+      const REPS_KEY = "sade_reps_v1";
 
       const MUSCLE_ICONS = {
         biceps: "data:image/jpeg;base64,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",
@@ -980,10 +1062,12 @@
       }
 
       const weights = readJSON(WEIGHTS_KEY, {});
+      const repsMap = readJSON(REPS_KEY, {});
       let orderState = loadOrderState();
       let activeCategoryId = null;
       let activeExerciseId = null;
       let pendingValue = 2.5;
+      let pendingReps = null;
       let deleteMode = false;
       let suppressNextClick = false;
       let dragState = null;
@@ -1010,6 +1094,9 @@
       const minusBtn = document.getElementById("minusBtn");
       const plusBtn = document.getElementById("plusBtn");
       const closeBtn = document.getElementById("closePicker");
+      const weightsScrollEl = document.getElementById("weightsScroll");
+      const repsSectionEl = document.getElementById("repsSection");
+      const repsGridEl = document.getElementById("repsGrid");
       const saveBtn = document.getElementById("saveBtn");
 
       function isAdded(id) {
@@ -1144,10 +1231,25 @@
               renderExercises();
             });
           } else {
+            const repVal = ex.unit ? repsMap[ex.id] : null;
+            const hasReps = typeof repVal === "number" && repVal >= 1 && repVal <= 15;
+
+            const valueWrap = document.createElement("span");
+            valueWrap.className = "card-value-stack";
+
             const pillSpan = document.createElement("span");
             pillSpan.className = "weight-pill";
             pillSpan.textContent = hasValue ? formatValue(val, ex) : "Seç";
-            btn.appendChild(pillSpan);
+            valueWrap.appendChild(pillSpan);
+
+            if (hasReps) {
+              const repSpan = document.createElement("span");
+              repSpan.className = "reps-sub";
+              repSpan.textContent = repVal + " tekrar";
+              valueWrap.appendChild(repSpan);
+            }
+
+            btn.appendChild(valueWrap);
 
             btn.addEventListener("click", (e) => {
               if (suppressNextClick) {
@@ -1466,6 +1568,24 @@
         }
       }
 
+      function renderRepsGrid() {
+        repsGridEl.innerHTML = "";
+        for (let r = 1; r <= 15; r++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "rep-option" + (pendingReps === r ? " selected" : "");
+          btn.textContent = String(r);
+          btn.addEventListener("click", () => {
+            pendingReps = (pendingReps === r) ? null : r;
+            const all = repsGridEl.querySelectorAll(".rep-option");
+            all.forEach((el) => {
+              el.classList.toggle("selected", Number(el.textContent) === pendingReps);
+            });
+          });
+          repsGridEl.appendChild(btn);
+        }
+      }
+
       function openPicker(exerciseId) {
         const ex = CATALOG.find((item) => item.id === exerciseId);
         if (!ex) return;
@@ -1480,6 +1600,18 @@
           pendingValue = saved;
         } else {
           pendingValue = ex.unit ? (ex.step === 1.25 ? 5 : 20) : 8;
+        }
+
+        if (ex.unit) {
+          const savedRep = repsMap[exerciseId];
+          pendingReps = (typeof savedRep === "number" && savedRep >= 1 && savedRep <= 15) ? savedRep : null;
+          repsSectionEl.classList.remove("view-hidden");
+          weightsScrollEl.classList.remove("tall");
+          renderRepsGrid();
+        } else {
+          pendingReps = null;
+          repsSectionEl.classList.add("view-hidden");
+          weightsScrollEl.classList.add("tall");
         }
 
         renderPickerGrid(ex);
@@ -1530,8 +1662,17 @@
 
       saveBtn.addEventListener("click", () => {
         if (!activeExerciseId) return;
+        const ex = getActiveExercise();
         weights[activeExerciseId] = pendingValue;
         writeJSON(WEIGHTS_KEY, weights);
+        if (ex && ex.unit) {
+          if (typeof pendingReps === "number" && pendingReps >= 1 && pendingReps <= 15) {
+            repsMap[activeExerciseId] = pendingReps;
+          } else {
+            delete repsMap[activeExerciseId];
+          }
+          writeJSON(REPS_KEY, repsMap);
+        }
         renderExercises();
         closePicker();
       });
