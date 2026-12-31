@@ -377,6 +377,137 @@
       line-height: 1.1;
     }
 
+    /* Two-row curved card for R / L exercises */
+    .exercise-card.has-sides {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 10px 12px 12px 10px;
+    }
+
+    .exercise-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .side-pills-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .side-pill-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .side-pill-box:active {
+      transform: scale(0.96);
+    }
+
+    .side-pill-box.filled {
+      background: rgba(52, 211, 153, 0.11);
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .side-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 760;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .side-pill-box.filled .side-badge {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--accent);
+    }
+
+    .side-pill-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .side-pill-weight {
+      font-size: 0.92rem;
+      font-weight: 720;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .side-pill-box.filled .side-pill-weight {
+      color: var(--accent);
+    }
+
+    .side-pill-reps {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    /* R / L Segmented Toggle in Picker Sheet */
+    .side-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+    }
+
+    .side-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      font-family: inherit;
+    }
+
+    .side-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .side-toggle-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 14px rgba(52, 211, 153, 0.25);
+    }
+
     .delete-pill {
       padding: 9px 14px;
       border-radius: 999px;
@@ -924,6 +1055,11 @@
         <button type="button" class="close-btn" id="closePicker" aria-label="Kapat">×</button>
       </div>
 
+      <div class="side-toggle view-hidden" id="sideToggle" role="tablist" aria-label="Sağ Sol seçimi">
+        <button type="button" class="side-toggle-btn active" id="sideBtnR" data-side="R">R</button>
+        <button type="button" class="side-toggle-btn" id="sideBtnL" data-side="L">L</button>
+      </div>
+
       <div class="stepper">
         <button type="button" class="step-btn" id="minusBtn" aria-label="Azalt">−2.5</button>
         <div class="current-readout" id="currentReadout">2.5<span>kg</span></div>
@@ -948,6 +1084,7 @@
       const WEIGHTS_KEY = "sade_agirlik_v3";
       const EXERCISES_KEY = "sade_exercises_v3";
       const REPS_KEY = "sade_reps_v1";
+      const SIDE_DATA_KEY = "sade_side_v1";
 
       const MUSCLE_ICONS = {
         biceps: "data:image/jpeg;base64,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",
@@ -976,18 +1113,18 @@
       // Kullanıcının verdiği sırayla 34 hareket (crunch dahil upper, sonrası lower)
       const CATALOG = [
         // UPPER (22 hareket)
-        { id: "curl_30", name: "30 Degree Dumbbell Curl", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
-        { id: "curl_60", name: "60 Degree Dumbbell Curl", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
+        { id: "curl_30", name: "45 Degree Dumbbell Curl", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 2, min: 2, max: 30, unit: "kg", hasSides: true, customValues: [2, 4, 6, 8, 10, 12, 12.5, 14, 15, 16, 17.5, 18, 20, 22, 22.5, 24, 25, 26, 27.5, 28, 30] },
+        { id: "curl_60", name: "60 Degree Dumbbell Curl", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 2, min: 2, max: 30, unit: "kg", hasSides: true, customValues: [2, 4, 6, 8, 10, 12, 12.5, 14, 15, 16, 17.5, 18, 20, 22, 22.5, 24, 25, 26, 27.5, 28, 30] },
         { id: "machine_curl", name: "Machine Curl", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
         { id: "supination", name: "Supination", muscleGroup: "Biceps", icon: "biceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg" },
-        { id: "tricep_ext_cuff", name: "Tricep Extension (Cuff)", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg" },
-        { id: "overhead_tricep_cuff", name: "Overhead Tricep (Cuff) Extension", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg" },
+        { id: "tricep_ext_cuff", name: "Tricep Extension (Cuff)", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg", hasSides: true },
+        { id: "overhead_tricep_cuff", name: "Overhead Tricep (Cuff) Extension", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg", hasSides: true },
         { id: "cable_tricep_ext", name: "Cable Tricep Extension", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg" },
         { id: "machine_tricep_pushdown", name: "Machine Tricep Pushdown", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
         { id: "dips", name: "Dips", muscleGroup: "Triceps", icon: "triceps", group: "upper", step: 1, min: 1, max: 20, unit: "" },
         { id: "ohp_narrow", name: "Overhead Press (Narrow)", muscleGroup: "Ön Omuz", icon: "front_delt", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
         { id: "ohp_wide", name: "Overhead Press (Wide)", muscleGroup: "Yan Omuz", icon: "side_delt", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
-        { id: "lateral_raise_cuff", name: "Lateral Raise (Cuff)", muscleGroup: "Yan Omuz", icon: "side_delt", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg" },
+        { id: "lateral_raise_cuff", name: "Lateral Raise (Cuff)", muscleGroup: "Yan Omuz", icon: "side_delt", group: "upper", step: 1.25, min: 1.25, max: 300, unit: "kg", hasSides: true },
         { id: "machine_lateral_raise", name: "Machine Lateral Raise", muscleGroup: "Yan Omuz", icon: "side_delt", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
         { id: "lat_pulldown_wide", name: "Lat Pulldown (Wide)", muscleGroup: "Lats", icon: "lat", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
         { id: "lat_pulldown_narrow", name: "Lat Pulldown (Narrow)", muscleGroup: "Lats", icon: "lat", group: "upper", step: 2.5, min: 2.5, max: 300, unit: "kg" },
@@ -1054,6 +1191,9 @@
       }
 
       function buildValues(ex) {
+        if (Array.isArray(ex.customValues) && ex.customValues.length > 0) {
+          return ex.customValues.slice();
+        }
         const vals = [];
         for (let w = ex.min; w <= ex.max + 0.0001; w += ex.step) {
           vals.push(Math.round(w * 100) / 100);
@@ -1063,11 +1203,35 @@
 
       const weights = readJSON(WEIGHTS_KEY, {});
       const repsMap = readJSON(REPS_KEY, {});
+      const sideData = readJSON(SIDE_DATA_KEY, {});
       let orderState = loadOrderState();
       let activeCategoryId = null;
       let activeExerciseId = null;
+      let activeSide = "R";
+      let sideDraft = { R: { weight: 2.5, reps: null }, L: { weight: 2.5, reps: null } };
       let pendingValue = 2.5;
       let pendingReps = null;
+      let handlingPopstate = false;
+
+      function getSideEntry(ex, side) {
+        const rec = sideData[ex.id] && sideData[ex.id][side];
+        if (rec && typeof rec.weight === "number" && !Number.isNaN(rec.weight)) {
+          return {
+            weight: rec.weight,
+            reps: (typeof rec.reps === "number" && rec.reps >= 1 && rec.reps <= 15) ? rec.reps : null
+          };
+        }
+        // Fallback migration from older single-value storage if present
+        const legacyW = weights[ex.id];
+        if (typeof legacyW === "number" && !Number.isNaN(legacyW)) {
+          const legacyR = repsMap[ex.id];
+          return {
+            weight: legacyW,
+            reps: (typeof legacyR === "number" && legacyR >= 1 && legacyR <= 15) ? legacyR : null
+          };
+        }
+        return null;
+      }
       let deleteMode = false;
       let suppressNextClick = false;
       let dragState = null;
@@ -1095,6 +1259,9 @@
       const plusBtn = document.getElementById("plusBtn");
       const closeBtn = document.getElementById("closePicker");
       const weightsScrollEl = document.getElementById("weightsScroll");
+      const sideToggleEl = document.getElementById("sideToggle");
+      const sideBtnR = document.getElementById("sideBtnR");
+      const sideBtnL = document.getElementById("sideBtnL");
       const repsSectionEl = document.getElementById("repsSection");
       const repsGridEl = document.getElementById("repsGrid");
       const saveBtn = document.getElementById("saveBtn");
@@ -1157,7 +1324,7 @@
         });
       }
 
-      function openCategory(catId) {
+      function openCategory(catId, fromHistory) {
         const cat = CATEGORIES.find((c) => c.id === catId);
         if (!cat) return;
 
@@ -1166,6 +1333,9 @@
         activeCategoryLabelEl.textContent = cat.name;
         showView("exercises");
         renderExercises();
+        if (!fromHistory) {
+          try { history.pushState({ view: "exercises", categoryId: catId }, ""); } catch (err) {}
+        }
       }
 
       function renderExercises() {
@@ -1185,16 +1355,22 @@
 
         listEl.innerHTML = "";
         items.forEach((ex, index) => {
+          const isSideEx = !!ex.hasSides;
+          const entryR = isSideEx ? getSideEntry(ex, "R") : null;
+          const entryL = isSideEx ? getSideEntry(ex, "L") : null;
           const val = weights[ex.id];
-          const hasValue = typeof val === "number" && !Number.isNaN(val);
+          const hasValue = isSideEx
+            ? !!(entryR || entryL)
+            : (typeof val === "number" && !Number.isNaN(val));
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "exercise-card"
+          const card = document.createElement(isSideEx ? "div" : "button");
+          if (!isSideEx) card.type = "button";
+          card.className = "exercise-card"
+            + (isSideEx ? " has-sides" : "")
             + (hasValue && !deleteMode ? " has-weight" : "")
             + (deleteMode ? " delete-mode" : "");
-          btn.setAttribute("data-id", ex.id);
-          btn.addEventListener("contextmenu", (e) => {
+          card.setAttribute("data-id", ex.id);
+          card.addEventListener("contextmenu", (e) => {
             if (!deleteMode) e.preventDefault();
           });
 
@@ -1217,52 +1393,127 @@
           leftWrap.appendChild(orderSpan);
           leftWrap.appendChild(img);
           leftWrap.appendChild(nameSpan);
-          btn.appendChild(leftWrap);
 
-          if (deleteMode) {
-            const delSpan = document.createElement("span");
-            delSpan.className = "delete-pill";
-            delSpan.textContent = "Kaldır";
-            btn.appendChild(delSpan);
-            btn.addEventListener("click", () => {
-              orderState.upper = orderState.upper.filter((id) => id !== ex.id);
-              orderState.lower = orderState.lower.filter((id) => id !== ex.id);
-              saveOrderState();
-              renderExercises();
-            });
-          } else {
-            const repVal = ex.unit ? repsMap[ex.id] : null;
-            const hasReps = typeof repVal === "number" && repVal >= 1 && repVal <= 15;
+          if (isSideEx) {
+            const topRow = document.createElement("div");
+            topRow.className = "exercise-top-row";
+            topRow.appendChild(leftWrap);
 
-            const valueWrap = document.createElement("span");
-            valueWrap.className = "card-value-stack";
+            if (deleteMode) {
+              const delSpan = document.createElement("span");
+              delSpan.className = "delete-pill";
+              delSpan.textContent = "Kaldır";
+              topRow.appendChild(delSpan);
+              card.appendChild(topRow);
+              card.addEventListener("click", () => {
+                orderState.upper = orderState.upper.filter((id) => id !== ex.id);
+                orderState.lower = orderState.lower.filter((id) => id !== ex.id);
+                saveOrderState();
+                renderExercises();
+              });
+            } else {
+              card.appendChild(topRow);
+              const sidesRow = document.createElement("div");
+              sidesRow.className = "side-pills-row";
 
-            const pillSpan = document.createElement("span");
-            pillSpan.className = "weight-pill";
-            pillSpan.textContent = hasValue ? formatValue(val, ex) : "Seç";
-            valueWrap.appendChild(pillSpan);
+              ["R", "L"].forEach((side) => {
+                const entry = side === "R" ? entryR : entryL;
+                const sBtn = document.createElement("button");
+                sBtn.type = "button";
+                sBtn.className = "side-pill-box" + (entry ? " filled" : "");
+                sBtn.setAttribute("data-side", side);
 
-            if (hasReps) {
-              const repSpan = document.createElement("span");
-              repSpan.className = "reps-sub";
-              repSpan.textContent = repVal + " tekrar";
-              valueWrap.appendChild(repSpan);
+                const badge = document.createElement("span");
+                badge.className = "side-badge";
+                badge.textContent = side;
+
+                const txtWrap = document.createElement("span");
+                txtWrap.className = "side-pill-text";
+
+                const wSpan = document.createElement("span");
+                wSpan.className = "side-pill-weight";
+                wSpan.textContent = entry ? formatValue(entry.weight, ex) : "Seç";
+                txtWrap.appendChild(wSpan);
+
+                if (entry && entry.reps) {
+                  const rSpan = document.createElement("span");
+                  rSpan.className = "side-pill-reps";
+                  rSpan.textContent = entry.reps + " tekrar";
+                  txtWrap.appendChild(rSpan);
+                }
+
+                sBtn.appendChild(badge);
+                sBtn.appendChild(txtWrap);
+                sBtn.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  if (suppressNextClick) {
+                    suppressNextClick = false;
+                    e.preventDefault();
+                    return;
+                  }
+                  openPicker(ex.id, side);
+                });
+                sidesRow.appendChild(sBtn);
+              });
+
+              card.appendChild(sidesRow);
+              card.addEventListener("click", (e) => {
+                if (suppressNextClick) {
+                  suppressNextClick = false;
+                  e.preventDefault();
+                  return;
+                }
+                openPicker(ex.id, "R");
+              });
+              attachDragHold(card, index, ex);
             }
+          } else {
+            card.appendChild(leftWrap);
+            if (deleteMode) {
+              const delSpan = document.createElement("span");
+              delSpan.className = "delete-pill";
+              delSpan.textContent = "Kaldır";
+              card.appendChild(delSpan);
+              card.addEventListener("click", () => {
+                orderState.upper = orderState.upper.filter((id) => id !== ex.id);
+                orderState.lower = orderState.lower.filter((id) => id !== ex.id);
+                saveOrderState();
+                renderExercises();
+              });
+            } else {
+              const repVal = ex.unit ? repsMap[ex.id] : null;
+              const hasReps = typeof repVal === "number" && repVal >= 1 && repVal <= 15;
 
-            btn.appendChild(valueWrap);
+              const valueWrap = document.createElement("span");
+              valueWrap.className = "card-value-stack";
 
-            btn.addEventListener("click", (e) => {
-              if (suppressNextClick) {
-                suppressNextClick = false;
-                e.preventDefault();
-                return;
+              const pillSpan = document.createElement("span");
+              pillSpan.className = "weight-pill";
+              pillSpan.textContent = hasValue ? formatValue(val, ex) : "Seç";
+              valueWrap.appendChild(pillSpan);
+
+              if (hasReps) {
+                const repSpan = document.createElement("span");
+                repSpan.className = "reps-sub";
+                repSpan.textContent = repVal + " tekrar";
+                valueWrap.appendChild(repSpan);
               }
-              openPicker(ex.id);
-            });
-            attachDragHold(btn, index, ex);
+
+              card.appendChild(valueWrap);
+
+              card.addEventListener("click", (e) => {
+                if (suppressNextClick) {
+                  suppressNextClick = false;
+                  e.preventDefault();
+                  return;
+                }
+                openPicker(ex.id);
+              });
+              attachDragHold(card, index, ex);
+            }
           }
 
-          listEl.appendChild(btn);
+          listEl.appendChild(card);
         });
       }
 
@@ -1444,12 +1695,15 @@
       }
 
       /* Grouped Add Exercise View */
-      function openAddView() {
+      function openAddView(fromHistory) {
         if (!activeCategoryId) return;
         const cat = CATEGORIES.find((c) => c.id === activeCategoryId);
         addCategoryLabelEl.textContent = (cat ? cat.name + " · " : "") + "Ekle";
         renderCatalogList();
         showView("add");
+        if (!fromHistory) {
+          try { history.pushState({ view: "add", categoryId: activeCategoryId }, ""); } catch (err) {}
+        }
       }
 
       function addExercise(ex) {
@@ -1457,8 +1711,12 @@
           orderState[ex.group].push(ex.id);
           saveOrderState();
         }
-        showView("exercises");
-        renderExercises();
+        if (history.state && history.state.view === "add") {
+          history.back();
+        } else {
+          showView("exercises");
+          renderExercises();
+        }
       }
 
       function renderCatalogList() {
@@ -1547,12 +1805,21 @@
       }
 
       function updatePickerUI(ex, shouldScroll) {
+        const vals = buildValues(ex);
+        const idx = vals.indexOf(pendingValue);
         const unitHtml = ex.unit ? "<span>" + ex.unit + "</span>" : "";
         currentReadoutEl.innerHTML = (Number.isInteger(pendingValue) ? String(pendingValue) : String(pendingValue)) + unitHtml;
-        minusBtn.textContent = "−" + ex.step;
-        plusBtn.textContent = "+" + ex.step;
-        minusBtn.disabled = pendingValue <= ex.min;
-        plusBtn.disabled = pendingValue >= ex.max;
+        if (ex.customValues) {
+          minusBtn.textContent = "−";
+          plusBtn.textContent = "+";
+          minusBtn.disabled = idx <= 0;
+          plusBtn.disabled = idx === -1 || idx >= vals.length - 1;
+        } else {
+          minusBtn.textContent = "−" + ex.step;
+          plusBtn.textContent = "+" + ex.step;
+          minusBtn.disabled = pendingValue <= ex.min;
+          plusBtn.disabled = pendingValue >= ex.max;
+        }
 
         const optionBtns = weightsGridEl.querySelectorAll(".weight-option");
         let selectedBtn = null;
@@ -1586,7 +1853,30 @@
         }
       }
 
-      function openPicker(exerciseId) {
+      function syncSideToggleUI() {
+        sideBtnR.classList.toggle("active", activeSide === "R");
+        sideBtnL.classList.toggle("active", activeSide === "L");
+      }
+
+      function defaultWeightFor(ex) {
+        if (ex.customValues) return 10;
+        return ex.unit ? (ex.step === 1.25 ? 5 : 20) : 8;
+      }
+
+      function switchPickerSide(side) {
+        const ex = getActiveExercise();
+        if (!ex || !ex.hasSides || side === activeSide) return;
+        // Save current side into draft before switching
+        sideDraft[activeSide] = { weight: pendingValue, reps: pendingReps };
+        activeSide = side;
+        pendingValue = sideDraft[activeSide].weight;
+        pendingReps = sideDraft[activeSide].reps;
+        syncSideToggleUI();
+        renderRepsGrid();
+        updatePickerUI(ex, true);
+      }
+
+      function openPicker(exerciseId, initialSide) {
         const ex = CATALOG.find((item) => item.id === exerciseId);
         if (!ex) return;
 
@@ -1595,21 +1885,48 @@
         sheetMuscleImgEl.src = MUSCLE_ICONS[ex.icon] || "";
         sheetMuscleImgEl.alt = ex.muscleGroup;
 
-        const saved = weights[exerciseId];
-        if (typeof saved === "number" && saved >= ex.min && saved <= ex.max) {
-          pendingValue = saved;
+        if (ex.hasSides) {
+          const vals = buildValues(ex);
+          const entryR = getSideEntry(ex, "R");
+          const entryL = getSideEntry(ex, "L");
+          const fallbackW = defaultWeightFor(ex);
+          sideDraft = {
+            R: {
+              weight: (entryR && vals.includes(entryR.weight)) ? entryR.weight : fallbackW,
+              reps: entryR ? entryR.reps : null
+            },
+            L: {
+              weight: (entryL && vals.includes(entryL.weight)) ? entryL.weight : fallbackW,
+              reps: entryL ? entryL.reps : null
+            }
+          };
+          activeSide = (initialSide === "L") ? "L" : "R";
+          pendingValue = sideDraft[activeSide].weight;
+          pendingReps = sideDraft[activeSide].reps;
+          sideToggleEl.classList.remove("view-hidden");
+          syncSideToggleUI();
         } else {
-          pendingValue = ex.unit ? (ex.step === 1.25 ? 5 : 20) : 8;
+          sideToggleEl.classList.add("view-hidden");
+          const vals = buildValues(ex);
+          const saved = weights[exerciseId];
+          if (typeof saved === "number" && vals.includes(saved)) {
+            pendingValue = saved;
+          } else {
+            pendingValue = defaultWeightFor(ex);
+          }
+          if (ex.unit) {
+            const savedRep = repsMap[exerciseId];
+            pendingReps = (typeof savedRep === "number" && savedRep >= 1 && savedRep <= 15) ? savedRep : null;
+          } else {
+            pendingReps = null;
+          }
         }
 
         if (ex.unit) {
-          const savedRep = repsMap[exerciseId];
-          pendingReps = (typeof savedRep === "number" && savedRep >= 1 && savedRep <= 15) ? savedRep : null;
           repsSectionEl.classList.remove("view-hidden");
           weightsScrollEl.classList.remove("tall");
           renderRepsGrid();
         } else {
-          pendingReps = null;
           repsSectionEl.classList.add("view-hidden");
           weightsScrollEl.classList.add("tall");
         }
@@ -1618,20 +1935,38 @@
         overlayEl.classList.add("open");
         overlayEl.setAttribute("aria-hidden", "false");
         updatePickerUI(ex, true);
+
+        try { history.pushState({ view: "picker", categoryId: activeCategoryId }, ""); } catch (err) {}
       }
 
-      function closePicker() {
+      function closePickerUI() {
         overlayEl.classList.remove("open");
         overlayEl.setAttribute("aria-hidden", "true");
         activeExerciseId = null;
       }
 
+      function closePicker() {
+        if (!overlayEl.classList.contains("open")) return;
+        if (!handlingPopstate && history.state && history.state.view === "picker") {
+          history.back();
+        } else {
+          closePickerUI();
+        }
+      }
+
       /* Listeners */
+      sideBtnR.addEventListener("click", () => switchPickerSide("R"));
+      sideBtnL.addEventListener("click", () => switchPickerSide("L"));
+
       backFromExercisesBtn.addEventListener("click", () => {
-        activeCategoryId = null;
-        deleteMode = false;
-        renderCategories();
-        showView("home");
+        if (history.state && history.state.view === "exercises") {
+          history.back();
+        } else {
+          activeCategoryId = null;
+          deleteMode = false;
+          renderCategories();
+          showView("home");
+        }
       });
 
       trashToggleBtn.addEventListener("click", () => {
@@ -1639,23 +1974,47 @@
         renderExercises();
       });
 
-      openAddInCategoryBtn.addEventListener("click", openAddView);
+      openAddInCategoryBtn.addEventListener("click", () => openAddView(false));
 
       backFromAddBtn.addEventListener("click", () => {
-        showView("exercises");
-        renderExercises();
+        if (history.state && history.state.view === "add") {
+          history.back();
+        } else {
+          showView("exercises");
+          renderExercises();
+        }
       });
 
       minusBtn.addEventListener("click", () => {
         const ex = getActiveExercise();
-        if (!ex || pendingValue <= ex.min) return;
+        if (!ex) return;
+        if (ex.customValues) {
+          const vals = buildValues(ex);
+          const idx = vals.indexOf(pendingValue);
+          if (idx > 0) {
+            pendingValue = vals[idx - 1];
+            updatePickerUI(ex, true);
+          }
+          return;
+        }
+        if (pendingValue <= ex.min) return;
         pendingValue = Math.max(ex.min, Math.round((pendingValue - ex.step) * 100) / 100);
         updatePickerUI(ex, true);
       });
 
       plusBtn.addEventListener("click", () => {
         const ex = getActiveExercise();
-        if (!ex || pendingValue >= ex.max) return;
+        if (!ex) return;
+        if (ex.customValues) {
+          const vals = buildValues(ex);
+          const idx = vals.indexOf(pendingValue);
+          if (idx >= 0 && idx < vals.length - 1) {
+            pendingValue = vals[idx + 1];
+            updatePickerUI(ex, true);
+          }
+          return;
+        }
+        if (pendingValue >= ex.max) return;
         pendingValue = Math.min(ex.max, Math.round((pendingValue + ex.step) * 100) / 100);
         updatePickerUI(ex, true);
       });
@@ -1663,15 +2022,24 @@
       saveBtn.addEventListener("click", () => {
         if (!activeExerciseId) return;
         const ex = getActiveExercise();
-        weights[activeExerciseId] = pendingValue;
-        writeJSON(WEIGHTS_KEY, weights);
-        if (ex && ex.unit) {
-          if (typeof pendingReps === "number" && pendingReps >= 1 && pendingReps <= 15) {
-            repsMap[activeExerciseId] = pendingReps;
-          } else {
-            delete repsMap[activeExerciseId];
+        if (ex && ex.hasSides) {
+          sideDraft[activeSide] = { weight: pendingValue, reps: pendingReps };
+          sideData[activeExerciseId] = {
+            R: { weight: sideDraft.R.weight, reps: sideDraft.R.reps },
+            L: { weight: sideDraft.L.weight, reps: sideDraft.L.reps }
+          };
+          writeJSON(SIDE_DATA_KEY, sideData);
+        } else {
+          weights[activeExerciseId] = pendingValue;
+          writeJSON(WEIGHTS_KEY, weights);
+          if (ex && ex.unit) {
+            if (typeof pendingReps === "number" && pendingReps >= 1 && pendingReps <= 15) {
+              repsMap[activeExerciseId] = pendingReps;
+            } else {
+              delete repsMap[activeExerciseId];
+            }
+            writeJSON(REPS_KEY, repsMap);
           }
-          writeJSON(REPS_KEY, repsMap);
         }
         renderExercises();
         closePicker();
@@ -1691,6 +2059,47 @@
         }
       });
 
+      window.addEventListener("popstate", (e) => {
+        handlingPopstate = true;
+        try {
+          const st = e.state;
+          if (overlayEl.classList.contains("open")) {
+            closePickerUI();
+            if (!st || st.view === "home") {
+              activeCategoryId = null;
+              deleteMode = false;
+              renderCategories();
+              showView("home");
+            }
+            return;
+          }
+          if (!st || st.view === "home") {
+            activeCategoryId = null;
+            deleteMode = false;
+            renderCategories();
+            showView("home");
+          } else if (st.view === "exercises") {
+            const catId = st.categoryId || activeCategoryId;
+            if (catId) {
+              activeCategoryId = catId;
+              deleteMode = false;
+              const cat = CATEGORIES.find((c) => c.id === catId);
+              if (cat) activeCategoryLabelEl.textContent = cat.name;
+              showView("exercises");
+              renderExercises();
+            } else {
+              showView("home");
+            }
+          } else if (st.view === "add") {
+            if (st.categoryId) activeCategoryId = st.categoryId;
+            openAddView(true);
+          }
+        } finally {
+          handlingPopstate = false;
+        }
+      });
+
+      try { history.replaceState({ view: "home" }, ""); } catch (err) {}
       renderCategories();
       showView("home");
       if ("serviceWorker" in navigator) {
